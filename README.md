@@ -40,6 +40,329 @@ Some of the DAX Measures used include:
 14. **Best Performing Vehicle Type** = VAR TopRevenue=MAXX(TOPN(1,VALUES('power bi jcars'[Vehicle Type]),[Total Sales Revenue],DESC),'power bi jcars'[Vehicle Type]) Var TopUnits=MAXX(TOPN(1,VALUES('power bi jcars'[Vehicle Type]),[Total Cars Sold],DESC),'power bi jcars'[Vehicle Type]) RETURN "Revenue: " & TopRevenue & " | Units Sold: " & TopUnits
 15. **Most Returned or Cancelled Car** = VAR TopCar =TOPN(1,SUMMARIZE('power bi jcars','power bi jcars'[Car Model],"ReturnCancelCount",CALCULATE(COUNTROWS('power bi jcars'),'power bi jcars'[Delivery Status] IN {"Returned","Cancelled"})),[ReturnCancelCount],DESC) RETURN MAXX(TopCar,'power bi jcars'[Car Model]) & "  = " & FORMAT(MAXX(TopCar,[ReturnCancelCount]), "#,##0") & " returns/cancellations"
 16. **Top Branch By Revenue** = MAXX(TOPN(1,VALUES('power bi jcars'[Branch]),[Total Sales Revenue],DESC),'power bi jcars'[Branch])
+17. ### 1. Total Sales Revenue
+
+```DAX
+Total Sales Revenue =
+SUM ( 'power bi jcars'[Revenue Recorded.1] )
+```
+
+### 2. Total Cars Sold
+
+```DAX
+Total Cars Sold =
+SUM ( 'power bi jcars'[Units Sold] )
+```
+
+### 3. Number of Orders
+
+```DAX
+Number of Orders =
+DISTINCTCOUNT ( 'power bi jcars'[Order ID] )
+```
+
+### 4. Gross Profit
+
+```DAX
+Gross Profit =
+SUMX (
+    'power bi jcars',
+    'power bi jcars'[Revenue Recorded.1]
+        + 'power bi jcars'[Delivery Fee.1]
+        - ( 'power bi jcars'[Units Sold] * 'power bi jcars'[Unit Costt] )
+        - 'power bi jcars'[Logistics Cost.1]
+)
+```
+
+### 5. Gross Profit Margin
+
+```DAX
+Gross Profit Margin =
+DIVIDE (
+    [Gross Profit],
+    [Total Sales Revenue],
+    0
+)
+```
+
+### 6. Top Delivery Status
+
+```DAX
+Top Delivery Status =
+VAR TopStatus =
+    TOPN (
+        1,
+        VALUES ( 'power bi jcars'[Delivery Status] ),
+        [Number of Orders],
+        DESC
+    )
+VAR StatusName =
+    MAXX (
+        TopStatus,
+        'power bi jcars'[Delivery Status]
+    )
+VAR OrderCount =
+    MAXX (
+        TopStatus,
+        [Number of Orders]
+    )
+RETURN
+    StatusName
+        & " = "
+        & FORMAT ( OrderCount, "#,##0" )
+        & " Orders"
+```
+
+### 7. Top Lead Source by Revenue
+
+```DAX
+Top Lead Source by Revenue =
+VAR TopLeadSource =
+    TOPN (
+        1,
+        VALUES ( 'power bi jcars'[Lead Source] ),
+        [Total Sales Revenue],
+        DESC
+    )
+VAR LeadSourceName =
+    MAXX (
+        TopLeadSource,
+        'power bi jcars'[Lead Source]
+    )
+VAR Revenue =
+    MAXX (
+        TopLeadSource,
+        [Total Sales Revenue]
+    )
+RETURN
+    LeadSourceName
+        & " = "
+        & FORMAT ( Revenue, "#,##0" )
+```
+
+### 8. Top Payment Method by Revenue
+
+```DAX
+Top Payment Method by Revenue =
+VAR TopPaymentMethod =
+    TOPN (
+        1,
+        VALUES ( 'power bi jcars'[Payment Method] ),
+        [Total Sales Revenue],
+        DESC
+    )
+VAR PaymentMethodName =
+    MAXX (
+        TopPaymentMethod,
+        'power bi jcars'[Payment Method]
+    )
+VAR Revenue =
+    MAXX (
+        TopPaymentMethod,
+        [Total Sales Revenue]
+    )
+RETURN
+    PaymentMethodName
+        & " = "
+        & FORMAT ( Revenue, "#,##0" )
+```
+
+### 9. Top Customer Type by Revenue
+
+```DAX
+Top Customer Type by Revenue =
+VAR TopCustomerType =
+    TOPN (
+        1,
+        VALUES ( 'power bi jcars'[Customer Type] ),
+        [Total Sales Revenue],
+        DESC
+    )
+VAR CustomerTypeName =
+    MAXX (
+        TopCustomerType,
+        'power bi jcars'[Customer Type]
+    )
+VAR Revenue =
+    MAXX (
+        TopCustomerType,
+        [Total Sales Revenue]
+    )
+RETURN
+    CustomerTypeName
+        & " = "
+        & FORMAT ( Revenue, "#,##0" )
+```
+
+### 10. Top-Selling Car Model
+
+```DAX
+Top-Selling Car Model =
+VAR TopModel =
+    TOPN (
+        1,
+        VALUES ( 'power bi jcars'[Car Model] ),
+        [Total Cars Sold],
+        DESC
+    )
+RETURN
+    MAXX (
+        TopModel,
+        'power bi jcars'[Car Model]
+    )
+```
+
+### 11. Average Delivery Time (Days)
+
+```DAX
+Average Delivery Time (Days) =
+AVERAGEX (
+    'power bi jcars',
+    DATEDIFF (
+        'power bi jcars'[Order Date.1],
+        'power bi jcars'[Delivery Date.1],
+        DAY
+    )
+)
+```
+
+### 12. Average Customer Rating
+
+```DAX
+Average Customer Rating =
+AVERAGE ( 'power bi jcars'[Customer Rating] )
+```
+
+### 13. Best Car Make and Model by Profit Margin
+
+```DAX
+Best Car Make and Model by Profit Margin =
+VAR TopCar =
+    TOPN (
+        1,
+        SUMMARIZE (
+            'power bi jcars',
+            'power bi jcars'[Car Make],
+            'power bi jcars'[Car Model],
+            "Profit Margin", [Gross Profit Margin]
+        ),
+        [Profit Margin],
+        DESC
+    )
+VAR CarMake =
+    MAXX (
+        TopCar,
+        'power bi jcars'[Car Make]
+    )
+VAR CarModel =
+    MAXX (
+        TopCar,
+        'power bi jcars'[Car Model]
+    )
+VAR ProfitMargin =
+    MAXX (
+        TopCar,
+        [Profit Margin]
+    )
+RETURN
+    CarMake
+        & " - "
+        & CarModel
+        & " ("
+        & FORMAT ( ProfitMargin, "0.00%" )
+        & ")"
+```
+
+### 14. Best-Performing Vehicle Type
+
+```DAX
+Best-Performing Vehicle Type =
+VAR TopRevenueVehicle =
+    TOPN (
+        1,
+        VALUES ( 'power bi jcars'[Vehicle Type] ),
+        [Total Sales Revenue],
+        DESC
+    )
+VAR TopUnitsVehicle =
+    TOPN (
+        1,
+        VALUES ( 'power bi jcars'[Vehicle Type] ),
+        [Total Cars Sold],
+        DESC
+    )
+VAR TopRevenueType =
+    MAXX (
+        TopRevenueVehicle,
+        'power bi jcars'[Vehicle Type]
+    )
+VAR TopUnitsType =
+    MAXX (
+        TopUnitsVehicle,
+        'power bi jcars'[Vehicle Type]
+    )
+RETURN
+    "Revenue: "
+        & TopRevenueType
+        & " | Units Sold: "
+        & TopUnitsType
+```
+
+### 15. Most Returned or Cancelled Car
+
+```DAX
+Most Returned or Cancelled Car =
+VAR TopCar =
+    TOPN (
+        1,
+        SUMMARIZE (
+            'power bi jcars',
+            'power bi jcars'[Car Model],
+            "ReturnCancelCount",
+                CALCULATE (
+                    COUNTROWS ( 'power bi jcars' ),
+                    'power bi jcars'[Delivery Status]
+                        IN { "Returned", "Cancelled" }
+                )
+        ),
+        [ReturnCancelCount],
+        DESC
+    )
+VAR CarModel =
+    MAXX (
+        TopCar,
+        'power bi jcars'[Car Model]
+    )
+VAR ReturnCancelCount =
+    MAXX (
+        TopCar,
+        [ReturnCancelCount]
+    )
+RETURN
+    CarModel
+        & " = "
+        & FORMAT ( ReturnCancelCount, "#,##0" )
+        & " Returns/Cancellations"
+```
+
+### 16. Top Branch by Revenue
+
+```DAX
+Top Branch by Revenue =
+VAR TopBranch =
+    TOPN (
+        1,
+        VALUES ( 'power bi jcars'[Branch] ),
+        [Total Sales Revenue],
+        DESC
+    )
+RETURN
+    MAXX (
+        TopBranch,
+        'power bi jcars'[Branch]
+    )
+```
+
 
 # **The Visuals Included in my Dashboard**
 
