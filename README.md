@@ -1,46 +1,94 @@
-# cars-powerBi
+# Jcars Power BI Dashboard
 
-**Jcars Project Objective**
+## Project Objective
 
-The objective of the Jcars Project was to analyze vehicle sales data and develop an interactive Power Bi Dashboard that enables management to monitor sales performance, profitability, customer behaviour and branch performance.
+The objective of the **Jcars Project** was to analyze vehicle sales data and develop an interactive **Power BI dashboard** that enables management to monitor key business metrics, including **sales performance, revenue, profitability, customer behavior, and regional and branch performance**.
 
-The dashboard provides insights that support data-driven decision mking to improve revenue, increase profits and optimize business operations.
+The dashboard transforms raw sales data into actionable insights that support **data-driven decision-making**, helping the business identify growth opportunities, improve profitability, optimize operations, and better understand customer and market trends.
 
-**How I imported the Data into Aiven**
+---
 
-1. I created a PostgreSQL database instance on Aiven
-2. Obtained the database connection details (host, port, database name, username and password)
-3. Imported the cleaned Jcars dataset into the PostgreSQL tables using SQL import commands.
-4. Cross-checked that all records were successfully loaded.
+## Data Architecture and Technology Stack
 
-# **How I Connected Power Bi to the Database**
-1. Opened Power Bi Desktop
-2. Selected **Get Data** - **PostgreSQL Database**
-3. Entered the Aiven PostgreSQL server name and database name.
-4. Provided the database credentials.
-5. Loaded the data into power Bi.
+The project used a cloud-based PostgreSQL database hosted on **Aiven** as the data source for Power BI.
+
+**Tools and technologies used:**
+
+* **PostgreSQL** – Data storage and querying
+* **Aiven** – Cloud database hosting
+* **Power BI Desktop** – Data visualization and dashboard development
+* **DAX** – Data modeling and KPI calculations
+* **SQL** – Data loading, validation, and analysis
+
+---
+
+## Importing Data into Aiven PostgreSQL
+
+The cleaned Jcars dataset was stored in a PostgreSQL database hosted on Aiven.
+
+### Steps followed:
+
+1. Created a **PostgreSQL database instance** on Aiven.
+2. Retrieved the required database connection details, including:
+
+   * Host
+   * Port
+   * Database name
+   * Username
+   * Password
+3. Connected to the PostgreSQL database using the appropriate database client.
+4. Created the required database table(s).
+5. Imported the cleaned Jcars dataset into PostgreSQL using SQL import commands.
+6. Performed validation checks to confirm that the records were successfully loaded and that the data was consistent with the original dataset.
+
+---
+
+## Connecting Power BI to Aiven PostgreSQL
+
+After loading the dataset into PostgreSQL, I connected **Power BI Desktop** directly to the database.
+
+### Steps followed:
+
+1. Opened **Power BI Desktop**.
+2. Selected **Get Data**.
+3. Selected **PostgreSQL Database** from the available data sources.
+4. Entered the **Aiven PostgreSQL server/host and database name**.
+5. Provided the required database credentials.
+6. Selected the relevant PostgreSQL table(s).
+7. Loaded the data into Power BI.
+8. Created the required data model, calculated measures, and interactive dashboard visuals using **DAX and Power BI**.
+
+---
+
+## Dashboard Development
+
+The dashboard was designed to provide management with a centralized view of business performance.
+
+Key areas analyzed include:
+
+* **Sales Revenue**
+* **Vehicles Sold**
+* **Number of Orders**
+* **Gross Profit**
+* **Gross Profit Margin**
+* **Customer Ratings**
+* **Vehicle Type Performance**
+* **Car Make and Model Performance**
+* **Regional and Branch Performance**
+* **Payment Method Performance**
+* **Lead Source Performance**
+* **Order Fulfillment**
+* **Monthly Sales Trends**
+
+Interactive slicers were also incorporated to allow users to filter the dashboard by dimensions such as **Month, Region, Car Make, Payment Status, and Vehicle Type**.
+
+The resulting dashboard enables users to move from high-level KPIs to detailed business analysis and identify trends and opportunities more efficiently.
+
 
 # **The Measures and Calculations I Created**
 
 Some of the DAX Measures used include:
-1. **Total&nbsp;Sales&nbsp;Revenue**&nbsp;=<br><span class="Keyword" style="color:#035aca">SUM</span><span class="Parenthesis" style="color:#808080">&nbsp;(</span>&nbsp;'power&nbsp;bi&nbsp;jcars'[Revenue&nbsp;Recorded.1]&nbsp;<span class="Parenthesis" style="color:#808080">)</span><br>
-
-2. **Total Cars Sold** = SUM('power bi jcars'[Units Sold])
-3. **Number of Orders**= DISTINCTCOUNT('power bi jcars'[Order ID])
-4. **Gross Profit** = SUMX('power bi jcars','power bi jcars'[Revenue Recorded.1]+'power bi jcars'[Delivery Fee.1]- (DIVIDE('power bi jcars'[Revenue Recorded.1],'power bi jcars'[Unit Selling Price], 0)*'power bi jcars'[Unit Costt])-'power bi jcars'[Logistics Cost.1])
-5. **Gross Profit Margin** = DIVIDE([Gross Profit],SUM('power bi jcars'[Revenue Recorded.1]),0)
-6. **Top Delivery Status** = VAR TopStatus = TOPN(1,VALUES('power bi jcars'[Delivery Status]),[Number of Orders], DESC)VAR StatusName =MAXX(TopStatus,'power bi jcars'[Delivery Status])VAR OrderCount =MAXX(TopStatus,[Number of Orders]) RETURN StatusName & "  = " & FORMAT(OrderCount, "#,##0") & " Orders"
-7. **Top Lead Source By Revenue** = VAR TopLead  = TOPN(1,VALUES('power bi jcars'[Lead Source]),[Total Sales Revenue],DESC) RETURN MAXX(TopLead,'power bi jcars'[Lead Source])& "_" & FORMAT (MAXX(TopLead,[Total Sales Revenue]), "#,##0")
-8. **Top Payment Method by Revenue** = VAR TopPayment =TOPN(1,VALUES('power bi jcars'[Payment Method]),[Total Sales Revenue],DESC) RETURN MAXX(TopPayment,'power bi jcars'[Payment Method]) & "_" & FORMAT (MAXX(TopPayment,[Total Sales Revenue]), "#,##0")
-9. **Top Customer Type Revenue** = VAR TopCustomer =TOPN(1,VALUES('power bi jcars'[Customer Type]),[Total Sales Revenue],DESC)RETURN MAXX(TopCustomer,'power bi jcars'[Customer Type]) & "  = " & FORMAT(MAXX(TopCustomer,[Total Sales Revenue]), "#,##0")
-10. **Top Sold Car Model** = MAXX(TOPN(1,VALUES('power bi jcars'[Car Model]),[Total Cars Sold],DESC),'power bi jcars'[Car Model]
-11. **Average Delivery Time(Days)** = AVERAGEX('power bi jcars',DATEDIFF('power bi jcars'[Order Date.1],'power bi jcars'[Delivery Date.1],DAY))
-12. **Average Rating** = average('power bi jcars'[Customer Rating])
-13. **Best Car Make and Model Profit Margin**= VAR TopCar = TOPN(1,SUMMARIZE('power bi jcars','power bi jcars'[Car Make],'power bi jcars'[Car Model],"Profit Margin",[Gross Profit Margin]),[Profit Margin],DESC)RETURN MAXX(TopCar, 'power bi jcars'[Car Make])& "  = " & MAXX(TopCar,'power bi jcars'[Car Model]) & " (" & FORMAT(MAXX(TopCar,[Gross Profit Margin]), "0.00%") & ")"
-14. **Best Performing Vehicle Type** = VAR TopRevenue=MAXX(TOPN(1,VALUES('power bi jcars'[Vehicle Type]),[Total Sales Revenue],DESC),'power bi jcars'[Vehicle Type]) Var TopUnits=MAXX(TOPN(1,VALUES('power bi jcars'[Vehicle Type]),[Total Cars Sold],DESC),'power bi jcars'[Vehicle Type]) RETURN "Revenue: " & TopRevenue & " | Units Sold: " & TopUnits
-15. **Most Returned or Cancelled Car** = VAR TopCar =TOPN(1,SUMMARIZE('power bi jcars','power bi jcars'[Car Model],"ReturnCancelCount",CALCULATE(COUNTROWS('power bi jcars'),'power bi jcars'[Delivery Status] IN {"Returned","Cancelled"})),[ReturnCancelCount],DESC) RETURN MAXX(TopCar,'power bi jcars'[Car Model]) & "  = " & FORMAT(MAXX(TopCar,[ReturnCancelCount]), "#,##0") & " returns/cancellations"
-16. **Top Branch By Revenue** = MAXX(TOPN(1,VALUES('power bi jcars'[Branch]),[Total Sales Revenue],DESC),'power bi jcars'[Branch])
-17. ### 1. Total Sales Revenue
+### 1. Total Sales Revenue
 
 ```DAX
 Total Sales Revenue =
@@ -363,111 +411,170 @@ RETURN
     )
 ```
 
+# The Visuals Included in My Dashboard
 
-# **The Visuals Included in my Dashboard**
+The dashboard was designed to provide a clear and interactive overview of vehicle sales performance, profitability, customer satisfaction, and operational trends. The visuals allow users to quickly identify key performance indicators, analyze trends over time, and compare performance across different business dimensions.
+
+## 1. KPI Cards
+
+The KPI cards provide a high-level summary of the company's overall performance, allowing management and other stakeholders to quickly assess key business metrics.
+
+### Total Sales Revenue
+
+Displays the total revenue generated from vehicle sales. This provides an overall measure of the company's sales performance and revenue generation.
+
+### Total Cars Sold
+
+Shows the total number of vehicles sold during the selected period. This metric provides insight into sales volume and overall demand.
+
+### Number of Orders
+
+Indicates the total number of customer orders processed. Comparing the number of orders with vehicles sold helps provide additional insight into order and sales activity.
+
+### Gross Profit
+
+Displays the total profit generated after accounting for the relevant costs associated with vehicle sales, including vehicle costs and logistics expenses. This helps management evaluate overall profitability.
+
+### Average Customer Rating
+
+Shows the average rating provided by customers, providing an indication of customer satisfaction and the quality of the overall customer experience.
+
+---
+
+## 2. Line Chart – Monthly Sales Performance
+
+The line chart tracks **Total Sales Revenue, Total Cars Sold, and Gross Profit by month**.
+
+This visualization enables users to:
+
+* Identify monthly sales and revenue trends.
+* Compare changes in revenue, sales volume, and profitability over time.
+* Identify periods of high and low business performance.
+* Detect potential seasonal patterns.
+* Determine whether increases in vehicle sales are translating into higher revenue and profitability.
+* Identify periods that may require further investigation.
+
+The line chart provides management with a clear view of business performance over time and helps identify growth opportunities and potential performance issues.
+
+---
+
+## 3. Bar Chart – Total Sales Revenue by Car Make
+
+The bar chart compares the total sales revenue generated by different vehicle manufacturers.
+
+This visualization enables users to:
+
+* Identify the highest and lowest revenue-generating car manufacturers.
+* Compare the sales performance of different vehicle brands.
+* Identify brands contributing the most to overall revenue.
+* Support inventory planning and procurement decisions.
+* Inform marketing strategies by identifying high-performing vehicle manufacturers.
+
+Based on the dashboard analysis, **Toyota generated the highest total sales revenue**, making it the leading vehicle manufacturer in terms of revenue contribution.
+
+---
+
+## 4. Slicers – Interactive Filters
+
+The dashboard includes interactive slicers that allow users to dynamically filter the data and analyze specific segments of the business.
+
+### Month
+
+Allows users to analyze performance for a specific month or selected period.
+
+### Region
+
+Enables users to compare sales and profitability across different geographical regions.
+
+### Car Make
+
+Allows users to focus on a specific vehicle manufacturer, such as Toyota or Nissan.
+
+### Payment Status
+
+Enables analysis of sales based on payment completion status, helping users evaluate payment performance.
+
+### Vehicle Type
+
+Allows users to filter performance by vehicle categories such as:
+
+* SUV
+* Sedan
+* Pickup
+* Hatchback
+
+These slicers make the dashboard interactive and support **self-service data analysis**, allowing users to explore different business segments without modifying the underlying dataset.
+
+---
+
+# Why These Visuals Were Selected
+
+The visuals were selected based on their ability to communicate important business information clearly and efficiently.
+
+| Visual         | Purpose                                                                        |
+| -------------- | ------------------------------------------------------------------------------ |
+| **KPI Cards**  | Provide an immediate overview of key business performance indicators.          |
+| **Line Chart** | Show trends and changes in revenue, sales volume, and profitability over time. |
+| **Bar Chart**  | Enable easy comparison of revenue across vehicle manufacturers.                |
+| **Slicers**    | Provide interactive filtering and support self-service analysis.               |
+
+Together, these visuals create an interactive dashboard that enables stakeholders to **monitor business performance, identify trends, compare vehicle categories and manufacturers, evaluate profitability, and make data-driven decisions.**
+
+# Key Business Insights
+
+The dashboard analysis revealed several key insights into the company's sales performance, profitability, customer behavior, and marketing effectiveness:
+
+* **Sales Volume:** The company sold a total of **258 vehicles**, indicating the overall sales volume captured in the dataset.
+
+* **Revenue Performance:** Total sales revenue was approximately **KSh 1 billion**, highlighting the scale of revenue generated during the analyzed period.
+
+* **Profitability:** The company generated approximately **KSh 334.93 million in gross profit**, resulting in a **24.83% gross profit margin**.
+
+* **Vehicle Type Performance:** **SUVs** generated the highest sales revenue, making them the top-performing vehicle category by revenue.
+
+* **Brand Performance:** **Toyota** was the highest revenue-generating car make, indicating strong sales performance and revenue contribution from the brand.
+
+* **Payment Preferences:** **M-PESA** generated the highest revenue among the available payment methods, highlighting its importance within the company's payment ecosystem.
+
+* **Customer Base:** The dataset contains **255 customers**, providing a basis for analyzing customer behavior and purchasing patterns.
+
+* **Geographical Performance:** **Rift Valley** was the top-performing region, while **Kiambu County** recorded the highest sales revenue among counties.
+
+* **Lead Source Performance:** **Instagram** generated the highest revenue among the available lead sources, suggesting that social media was an important contributor to customer acquisition and sales.
+
+* **Order Fulfillment:** The majority of orders had a **Delivered** status, indicating that most recorded orders successfully progressed through the fulfillment process.
+
+## Overall Business Takeaway
+
+The analysis shows strong revenue generation and profitability, with **SUVs and Toyota vehicles** being major contributors to sales performance. **M-PESA** and **Instagram** emerged as important payment and customer acquisition channels, while **Rift Valley and Kiambu County** demonstrated strong geographical performance.
+
+These insights can help management make more informed decisions around **inventory planning, marketing investment, payment channels, regional expansion, and sales strategy**.
 
 
-1. **KPI Cards**
+# Recommendations
 
-The KPI cards provide a high-level overview of the business performance, allowing users to quickly assess the most important metrics without navigating through detailed reports.
+Based on the findings from the dashboard analysis, the following recommendations are proposed:
 
-Total Sales Revenue – Displays the total revenue generated from all vehicle sales, giving management an overall view of business performance.
+1. **Prioritize SUV Inventory and Marketing**
+   Increase inventory and marketing efforts for SUVs, particularly high-performing Toyota models such as the **Harrier**, which recorded strong revenue performance. This can help the company better align inventory with customer demand.
 
-Total Cars Sold – Shows the total number of vehicles sold during the selected period, which helps measure sales volume.
-Number of Orders – Indicates the total number of customer orders processed, allowing comparison between orders placed and vehicles sold.
+2. **Strengthen Instagram Marketing**
+   Consider increasing investment in **Instagram as a customer acquisition channel**, given that it generated the highest revenue among the identified lead sources. Performance should be monitored using metrics such as conversion rate, customer acquisition cost, and return on marketing investment.
 
-Gross Profit – Displays the total profit earned after deducting the cost of sales, helping evaluate the company's profitability.
+3. **Expand High-Performing Regional Markets**
+   Strengthen sales and marketing activities in **Rift Valley and Kiambu County**, which demonstrated strong sales performance. At the same time, investigate the factors contributing to weaker performance in other regions and develop targeted strategies to improve them.
 
-Average Rating – Shows the average customer rating, providing insight into customer satisfaction and service quality.
+4. **Strengthen Dealer Relationships**
+   Develop stronger relationships with **dealers**, particularly given their significant contribution to revenue. Loyalty programs, volume-based incentives, exclusive offers, and targeted dealer support could help increase repeat business and long-term revenue.
 
-2. **Line Chart (Monthly Sales Performance)**
+5. **Maintain Strong Delivery Performance**
+   Continue monitoring logistics and fulfillment performance to maintain the high proportion of successfully delivered orders. Regular monitoring of delivery times, cancellations, returns, and delayed orders can help identify operational issues early.
 
-The line chart visualizes Total Sales Revenue, Total Cars Sold, and Gross Profit by Month.
+6. **Continue Supporting M-PESA Payments**
+   Maintain **M-PESA** as a key payment option given its strong contribution to revenue, while ensuring that alternative payment methods remain reliable and accessible. Providing multiple dependable payment options can improve customer convenience and reduce potential payment-related barriers to completing purchases.
 
-This visual helps users:
+## Strategic Focus
 
-Identify monthly sales trends.
+Overall, the company should prioritize **high-performing vehicle categories, effective customer acquisition channels, strong regional markets, dealer relationships, reliable logistics, and convenient payment options**. Combining these strategies with continuous performance monitoring can support sustainable sales growth and improved profitability.
 
-Compare how revenue, sales volume, and profit change over time.
 
-Detect seasonal patterns or periods of high and low performance.
-
-Evaluate whether increases in sales volume correspond to increases in profit and revenue.
-
-The line chart makes it easier for management to monitor business growth and identify months that require further investigation.
-
-3. **Bar Chart (Total Sales Revenue by Car Make)**
-   
-The bar chart compares the revenue generated by each car manufacturer.
-
-This visual enables users to:
-
-Identify the highest and lowest revenue-generating car makes.
-
-Compare sales performance across different brands.
-
-Support inventory planning by highlighting the most profitable brands.
-
-Inform marketing strategies by focusing on high-performing manufacturers.
-
-In this dashboard, the chart clearly shows that Toyota generated the highest sales revenue.
-
-4. **Slicers (Interactive Filters)**
-
-The slicers allow users to interact with the dashboard by filtering all visuals simultaneously.
-
-Month – Filters the dashboard to analyze performance for a specific month or time period.
-
-Region – Enables comparison of sales performance across different geographical regions.
-
-Car Make – Filters the report to focus on a specific vehicle manufacturer, such as Toyota or Nissan.
-
-Payment Status – Allows users to analyze sales based on payment completion status.
-
-Vehicle Type – Filters the dashboard by categories such as SUV, Sedan, Pickup, or Hatchback, enabling users to compare performance across vehicle types.
-
-These slicers make the dashboard dynamic, allowing users to perform self-service analysis without modifying the underlying data.
-
-Why These Visuals:
-
-The visuals were selected because they present information in a clear and intuitive manner:
-
-KPI cards summarize key business metrics at a glance.
-
-Line charts are ideal for showing trends over time.
-
-Bar charts make it easy to compare categories such as car makes.
-
-Slicers provide interactivity, allowing users to customize the dashboard based on their analysis needs.
-
-# **Some of my Key Insights Include:**
-
-From the dashboard, I discovered that:
-
-A total of **258 cars** were sold.
-
-The company generated approximately **KSH. 1 billion** in sales revenue.
-
-Gross profit was **KSH 334.93 million,** resulting in a 24.83% gross profit margin.
-
-**SUVs**generated the highest sales revenue, making them the best-performing vehicle category.
-
-**Toyota** was the highest revenue generating car make.
-
-**M-PESA**was the preferred payment method by revenue.
-
-There were **255** Customers.
-
-**Rift-Valley** was the top-performing region, while **Kiambu County** generated the highest county sales.
-
-**Instagram** generated the highest revenue among all lead sources, showing the effectiveness of digital marketing.
-
-Most orders had a **delivered status**, indicating efficient order fulfillment.
-
-# **Recommendations**
-1. Increase inventory and marketing for SUVs, especially Toyota models such as Harrier, since they drive the most revenue.
-2. Invest more in instagram marketing because it generates the highest revenue from customerleads.
-3. Focus on expanding sales efforts in Rift Valley and Kiambu while developing strategies to improve underperforming regions.
-4. Strengthen relationships with Dealers through loyalty programs and exclusive offers, as they generate the highest revenue.
-5. Maintain the high delivery Success rate by continuously monitoringlogistics performance.
-6. Continue promoting M-Pesa as a payment option while ensuring other payment methods remain reliable.
