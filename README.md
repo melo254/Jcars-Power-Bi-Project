@@ -1,4 +1,4 @@
-# Jcars Power BI Dashboard
+# Jcars Power BI Project
 
 ## Project Objective
 
